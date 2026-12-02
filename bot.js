@@ -10,7 +10,7 @@ const tls = require('tls');
 const { URL } = require('url');
 
 // ================= CONFIG =================
-const BOT_TOKEN = '9287288317:AAF3eYYhCj9DFT0jEvuLZ88B2YMOo7-FXQY';
+const BOT_TOKEN = '9287288317:AAFXWS2ESysadfs-jxKix_aN3E1sNpqa4Sc';
 const GRUPO_ID = '@frenthaut';
 const GRUPO_LINK = 'https://t.me/frenthaut';
 const ADM_ID = 7963749932;
