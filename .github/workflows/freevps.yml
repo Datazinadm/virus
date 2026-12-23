@@ -5,8 +5,8 @@ on:
 
 jobs:
   ssh-server:
-    runs-on: self-hosted
-    timeout-minutes: 7200
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
 
     steps:
       - name: Preparar VPS com acesso ROOT
@@ -24,7 +24,7 @@ jobs:
           PubkeyAuthentication yes
           EOF
 
-          sudo systemctl restart ssh || sudo service ssh restart || true
+          sudo systemctl restart ssh
 
       - name: Conectar ao Tailscale
         uses: tailscale/github-action@v4
@@ -53,4 +53,4 @@ jobs:
 
       - name: Manter VPS ligada
         run: |
-          sleep 432000
+          sleep 21000
