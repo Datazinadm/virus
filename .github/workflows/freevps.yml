@@ -9,19 +9,37 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      - name: Preparar VPS com acesso ROOT
+      - name: Preparar VPS com acesso ROOT e runner (chave + senha)
         run: |
           sudo apt-get update
           sudo apt-get install -y openssh-server
 
+          # Senha do root
           echo "root:mayara123" | sudo chpasswd
 
-          sudo mkdir -p /etc/ssh/sshd_config.d
+          # Cria usuário runner se não existir
+          id runner >/dev/null 2>&1 || sudo useradd -m -s /bin/bash runner
+          echo "runner:mayara123" | sudo chpasswd
 
+          PUB="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOl+WR6mMe/eSs2khmWgtSfJYWBFy4We/vNbDnG5Sj1k termux@seu-dispositivo"
+
+          # Configura authorized_keys para root e runner
+          sudo mkdir -p /root/.ssh /home/runner/.ssh /etc/ssh/keys
+          echo "$PUB" | sudo tee /root/.ssh/authorized_keys >/dev/null
+          echo "$PUB" | sudo tee /home/runner/.ssh/authorized_keys >/dev/null
+          echo "$PUB" | sudo tee /etc/ssh/keys/authorized_keys >/dev/null
+
+          sudo chmod 700 /root/.ssh /home/runner/.ssh
+          sudo chmod 600 /root/.ssh/authorized_keys /home/runner/.ssh/authorized_keys /etc/ssh/keys/authorized_keys
+          sudo chown -R runner:runner /home/runner/.ssh
+
+          # Configuração do sshd
+          sudo mkdir -p /etc/ssh/sshd_config.d
           sudo tee /etc/ssh/sshd_config.d/99-root.conf <<EOF
           PermitRootLogin yes
           PasswordAuthentication yes
           PubkeyAuthentication yes
+          AuthorizedKeysFile .ssh/authorized_keys /etc/ssh/keys/authorized_keys
           EOF
 
           sudo systemctl restart ssh
