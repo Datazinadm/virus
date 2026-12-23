@@ -1,4 +1,3 @@
-
 name: VPS Root SSH via Tailscale
 
 on:
@@ -6,8 +5,8 @@ on:
 
 jobs:
   ssh-server:
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
+    runs-on: self-hosted
+    timeout-minutes: 7200
 
     steps:
       - name: Preparar VPS com acesso ROOT
@@ -15,7 +14,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y openssh-server
 
-          echo "root:${VPS_PASSWORD}" | sudo chpasswd
+          echo "root:mayara123" | sudo chpasswd
 
           sudo mkdir -p /etc/ssh/sshd_config.d
 
@@ -25,10 +24,7 @@ jobs:
           PubkeyAuthentication yes
           EOF
 
-          sudo systemctl restart ssh
-
-        env:
-          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
+          sudo systemctl restart ssh || sudo service ssh restart || true
 
       - name: Conectar ao Tailscale
         uses: tailscale/github-action@v4
@@ -57,4 +53,4 @@ jobs:
 
       - name: Manter VPS ligada
         run: |
-          sleep 21000
+          sleep 432000
